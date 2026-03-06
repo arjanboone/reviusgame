@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Revius — Kraak de Code</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --navy: #2d2f7e;
+  --navy-l: #3d40a0;
+  --blue: #1a9fd4;
+  --orange: #f5a623;
+  --pink: #e8214a;
+  --purple: #5b3d8f;
+  --green: #1db97a;
+  --red: #e8214a;
+  --text: #1a1a3e;
+  --dim: #6b7280;
+  --bg: #f0f2f8;
+  --white: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+/* ── PROGRESS ── */
+#pbar { position: fixed; top: 0; left: 0; height: 5px; z-index: 300; background: linear-gradient(90deg, var(--navy), var(--blue), var(--orange)); transition: width 0.6s ease; border-radius: 0 3px 3px 0; }
+
+/* ── NAV ── */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: white; border-bottom: 2px solid rgba(45,47,126,0.08); padding: 0.6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 16px rgba(45,47,126,0.07); }
+.nav-logo { display: flex; align-items: center; gap: 0.6rem; }
+.logo-blocks { display: flex; align-items: flex-end; gap: 2px; }
+.lb { border-radius: 2px 2px 0 0; }
+.nav-title { font-size: 0.82rem; font-weight: 900; color: var(--navy); }
+.nav-title span { font-weight: 600; color: var(--dim); font-size: 0.65rem; }
+.nav-r { display: flex; gap: 0.4rem; }
+.badge { padding: 0.25rem 0.7rem; font-family: 'DM Mono', monospace; font-size: 0.62rem; border-radius: 20px; font-weight: 700; letter-spacing: 0.04em; }
+.badge-lv { background: rgba(45,47,126,0.08); color: var(--navy); border: 1.5px solid rgba(45,47,126,0.18); }
+.badge-sc { background: var(--orange); color: white; }
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 5.5rem 1.25rem 2.5rem; }
+.screen.active { display: flex; }
+.panel { max-width: 520px; width: 100%; }
+
+/* ── STEP LABEL ── */
+.step-lbl { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; }
+.step-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 900; flex-shrink: 0; }
+.step-text { font-size: 0.72rem; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.06em; }
+.step-line { flex: 1; height: 2px; background: rgba(45,47,126,0.12); border-radius: 1px; }
+
+/* ── CARD ── */
+.card { background: white; border-radius: 20px; padding: 1.75rem; box-shadow: 0 4px 28px rgba(45,47,126,0.1); border: 1.5px solid rgba(45,47,126,0.08); animation: fadeup 0.4s ease both; position: relative; overflow: hidden; }
+.card-stripe { height: 6px; border-radius: 20px 20px 0 0; position: absolute; top: 0; left: 0; right: 0; }
+.card-tag { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue); margin-bottom: 0.6rem; }
+.card h2 { font-size: 1.5rem; font-weight: 900; color: var(--navy); line-height: 1.2; margin-bottom: 0.85rem; }
+.card p { font-size: 0.875rem; color: var(--dim); line-height: 1.85; margin-bottom: 1.4rem; }
+.card p em { color: var(--navy); font-style: normal; font-weight: 700; }
+.card p strong { color: var(--text); }
+@keyframes fadeup { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── BUTTONS ── */
+.btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.9rem 1.5rem; border: none; border-radius: 50px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 800; cursor: pointer; transition: all 0.18s; margin-bottom: 0.5rem; }
+.btn-primary { background: var(--navy); color: white; }
+.btn-primary:hover { background: var(--navy-l); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,47,126,0.3); }
+.btn-orange { background: var(--orange); color: white; }
+.btn-orange:hover { background: #e6961a; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,166,35,0.35); }
+.btn-ghost { background: transparent; border: 2px solid rgba(45,47,126,0.2); color: var(--navy); }
+.btn-ghost:hover { background: rgba(45,47,126,0.05); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+/* ── INPUT ── */
+.inp-label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+.inp { width: 100%; background: #f0f2f8; border: 2px solid rgba(45,47,126,0.15); border-radius: 12px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 1rem; padding: 0.85rem 1rem; text-transform: uppercase; outline: none; transition: all 0.2s; margin-bottom: 0.85rem; }
+.inp:focus { border-color: var(--blue); background: white; box-shadow: 0 0 0 3px rgba(26,159,212,0.15); }
+.inp.ok { border-color: var(--green); background: rgba(29,185,122,0.05); color: var(--green); }
+.inp.bad { border-color: var(--red); animation: shake 0.3s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+/* ── FEEDBACK ── */
+.fb { display: none; margin-top: 0.6rem; padding: 0.85rem 1rem; border-radius: 12px; font-size: 0.82rem; font-weight: 600; line-height: 1.55; }
+.fb.ok { display: block; background: rgba(29,185,122,0.1); color: #0a6644; border: 1.5px solid rgba(29,185,122,0.3); }
+.fb.bad { display: block; background: rgba(232,33,74,0.07); color: #a01030; border: 1.5px solid rgba(232,33,74,0.2); }
+.fb.tip { display: block; background: rgba(245,166,35,0.1); color: #8a5900; border: 1.5px solid rgba(245,166,35,0.3); }
+
+/* ── KANSEN ── */
+.kansen-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
+.kansen-lbl { font-size: 0.7rem; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.06em; }
+.kansen { display: flex; gap: 0.35rem; }
+.kn { font-size: 1.1rem; transition: all 0.2s; }
+.kn.gone { opacity: 0.18; filter: grayscale(1); }
+
+/* ── INTRO ── */
+#s-intro { text-align: center; background: white; }
+.intro-hero { margin-bottom: 1.5rem; animation: bounce-in 0.65s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes bounce-in { from{transform:scale(0)rotate(-15deg)} to{transform:scale(1)rotate(0)} }
+.intro-h1 { font-size: clamp(2.6rem,8vw,4.5rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 1rem; color: var(--navy); }
+.intro-h1 .sub { display: block; font-size: 0.45em; font-weight: 700; color: var(--blue); letter-spacing: 0.05em; margin-top: 0.3em; }
+.intro-desc { font-size: 0.9rem; color: var(--dim); line-height: 1.85; margin-bottom: 1.75rem; max-width: 360px; margin-left: auto; margin-right: auto; }
+.intro-desc strong { color: var(--navy); font-weight: 800; }
+.stats { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+.stat { background: #f0f2f8; border: 2px solid rgba(45,47,126,0.1); padding: 0.75rem 1rem; border-radius: 14px; text-align: center; min-width: 70px; }
+.stat-v { font-size: 1.4rem; font-weight: 900; color: var(--navy); }
+.stat-l { font-size: 0.6rem; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ── ENVELOPE ── */
+.env-wrap { width: 160px; height: 100px; margin: 0 auto 1.75rem; cursor: pointer; perspective: 500px; }
+.env-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s; }
+.env-wrap:hover .env-inner { transform: rotateY(5deg) rotateX(-5deg) scale(1.05); }
+.env-body { width: 100%; height: 100%; background: white; border: 2px solid rgba(45,47,126,0.15); border-radius: 10px; position: relative; overflow: hidden; box-shadow: 0 8px 28px rgba(45,47,126,0.12); }
+.env-flap { position: absolute; top: 0; left: 0; right: 0; height: 52px; background: var(--navy); clip-path: polygon(0 0,100% 0,50% 58%); transform-origin: top center; transition: transform 0.5s; }
+.env-wrap:hover .env-flap { transform: rotateX(-150deg); }
+.env-seal { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 36px; height: 36px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 900; color: white; z-index: 5; box-shadow: 0 4px 12px rgba(245,166,35,0.4); }
+
+/* ── AR ── */
+#ar-ov { display: none; position: fixed; inset: 0; background: rgba(5,8,20,0.97); z-index: 800; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem; }
+.ar-lbl { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: rgba(255,255,255,0.4); letter-spacing: 0.2em; text-transform: uppercase; }
+.ar-vf { width: min(82vw,300px); height: min(82vw,300px); background: #040a14; border: 1px solid rgba(26,159,212,0.3); border-radius: 6px; position: relative; overflow: hidden; }
+.ar-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 35% 45%, rgba(15,35,70,0.9), transparent 60%), linear-gradient(135deg,#060d1a,#0a1525); }
+.ar-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(26,159,212,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(26,159,212,0.05) 1px,transparent 1px); background-size: 22px 22px; }
+.ar-scan { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg,transparent,rgba(26,159,212,0.9),transparent); animation: scan 1.5s linear infinite; }
+@keyframes scan { from{top:0} to{top:100%} }
+.arc { position: absolute; width: 18px; height: 18px; border-color: rgba(26,159,212,0.9); border-style: solid; }
+.arc.tl{top:8px;left:8px;border-width:2px 0 0 2px} .arc.tr{top:8px;right:8px;border-width:2px 2px 0 0} .arc.bl{bottom:8px;left:8px;border-width:0 0 2px 2px} .arc.br{bottom:8px;right:8px;border-width:0 2px 2px 0}
+.ar-mock { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:80px; height:50px; background:linear-gradient(135deg,#1a2744,#2c4a8e); border:1px solid rgba(45,47,126,0.6); border-radius:3px; opacity:0.6; }
+.ar-status { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-family: 'DM Mono', monospace; font-size: 0.56rem; color: rgba(26,159,212,0.8); letter-spacing: 0.2em; text-transform: uppercase; animation: blink 0.9s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.ar-reveal { display: none; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(245,166,35,0.15), transparent 70%); flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; animation: popin 0.4s cubic-bezier(.34,1.56,.64,1) both; }
+.ar-reveal.show { display: flex; }
+@keyframes popin { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+.ar-code { font-family: 'DM Mono', monospace; font-size: 2.5rem; font-weight: 500; color: var(--orange); letter-spacing: 0.2em; text-shadow: 0 0 30px rgba(245,166,35,0.6); margin-bottom: 0.3rem; }
+.ar-frag { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: rgba(26,159,212,0.9); letter-spacing: 0.18em; text-transform: uppercase; }
+
+/* ── SEQ BOX ── */
+.seq-box { background: #f0f2f8; border: 2px solid rgba(45,47,126,0.12); border-radius: 14px; padding: 1.4rem; margin-bottom: 1.25rem; text-align: center; }
+.seq-nums { font-family: 'DM Mono', monospace; font-size: clamp(0.95rem,3.5vw,1.4rem); letter-spacing: 0.2em; color: var(--navy); font-weight: 700; margin-bottom: 0.4rem; }
+.seq-nums .miss { color: var(--orange); border-bottom: 2px solid var(--orange); }
+.seq-hint { font-size: 0.65rem; font-weight: 600; color: var(--dim); }
+
+/* ── ANAGRAM ── */
+.ana-lbl { text-align: center; font-size: 0.68rem; font-weight: 700; color: var(--dim); margin-bottom: 0.4rem; }
+.answer-slots { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; padding: 0.85rem; background: rgba(245,166,35,0.07); border: 2px solid rgba(245,166,35,0.25); border-radius: 14px; margin-bottom: 0.6rem; min-height: 68px; align-items: center; }
+.a-slot { width: 46px; height: 50px; border-bottom: 2px solid var(--orange); display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 1.3rem; font-weight: 700; color: var(--navy); cursor: pointer; border-radius: 4px; transition: all 0.15s; }
+.a-slot.filled { background: rgba(245,166,35,0.1); border-color: var(--orange); }
+.a-slot.correct { background: rgba(29,185,122,0.12); border-color: var(--green); color: var(--green); }
+.letter-pool { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; padding: 1rem; background: #f0f2f8; border: 2px solid rgba(45,47,126,0.1); border-radius: 14px; margin-bottom: 0.75rem; min-height: 68px; align-items: center; }
+.l-tile { width: 46px; height: 50px; background: white; border: 2px solid rgba(45,47,126,0.18); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 1.3rem; font-weight: 700; color: var(--navy); cursor: pointer; transition: all 0.15s; user-select: none; box-shadow: 0 2px 6px rgba(45,47,126,0.08); }
+.l-tile:hover { border-color: var(--orange); background: rgba(245,166,35,0.08); transform: translateY(-3px); }
+.l-tile.used { opacity: 0.2; pointer-events: none; }
+
+/* ── AUDIO ── */
+.audio-box { background: #f0f2f8; border: 2px solid rgba(45,47,126,0.1); border-radius: 14px; padding: 1.4rem; text-align: center; margin-bottom: 1.25rem; }
+.audio-viz { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 46px; margin-bottom: 0.85rem; }
+.a-bar { width: 5px; background: var(--navy); border-radius: 2px; }
+.audio-viz.playing .a-bar { animation: dance var(--spd,.5s) ease-in-out infinite alternate; }
+@keyframes dance { from{height:4px} to{height:var(--h,28px)} }
+.audio-status { font-size: 0.72rem; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+.play-btn { background: var(--navy); color: white; border: none; padding: 0.65rem 1.5rem; border-radius: 50px; font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 800; cursor: pointer; transition: all 0.18s; }
+.play-btn:hover { background: var(--navy-l); transform: translateY(-1px); }
+
+/* ── TEAM GRID ── */
+.t-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1rem; }
+.t-card { background: #f0f2f8; border: 2px solid rgba(45,47,126,0.1); border-radius: 14px; padding: 1rem; text-align: center; cursor: pointer; transition: all 0.18s; }
+.t-card:hover { border-color: var(--navy); background: white; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(45,47,126,0.1); }
+.t-card.selected { border-color: var(--orange); background: rgba(245,166,35,0.07); }
+.t-card.wrong { border-color: var(--red); animation: shake 0.3s ease; }
+.t-ico { font-size: 1.75rem; margin-bottom: 0.4rem; display: block; }
+.t-name { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+
+/* ── GPS ── */
+.gps-box { background: #e8f4fb; border: 2px solid rgba(26,159,212,0.2); border-radius: 14px; padding: 1.4rem; margin-bottom: 1.1rem; position: relative; overflow: hidden; }
+.gps-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(26,159,212,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(26,159,212,0.1) 1px,transparent 1px); background-size: 20px 20px; }
+.gps-street { height: 2px; background: rgba(26,159,212,0.35); margin: 16px 0; border-radius: 1px; position: relative; z-index: 1; }
+.gps-pin { font-size: 2rem; text-align: center; position: relative; z-index: 2; animation: pin 1.5s ease-in-out infinite; }
+@keyframes pin { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.gps-coords { font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 700; color: var(--blue); text-align: center; margin-top: 0.4rem; position: relative; z-index: 1; }
+.gps-q { background: rgba(45,47,126,0.05); border: 1.5px solid rgba(45,47,126,0.1); border-radius: 12px; padding: 0.9rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; line-height: 1.7; }
+.gps-q strong { color: var(--navy); font-weight: 800; }
+
+/* ── COUNTDOWN ── */
+.cd-wrap { text-align: center; margin-bottom: 1.4rem; }
+.cd-num { font-family: 'DM Mono', monospace; font-size: 5rem; font-weight: 900; color: var(--navy); line-height: 1; }
+.cd-num.urgent { color: var(--red); animation: pulse 0.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+.cd-sub { font-size: 0.7rem; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.2rem; }
+.cd-track { background: rgba(45,47,126,0.1); height: 6px; border-radius: 3px; margin: 0.85rem 0; overflow: hidden; }
+.cd-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--orange), var(--red)); border-radius: 3px; transition: width 1s linear; }
+
+/* ── PHONE STEPS ── */
+.phone-block { background: #f0f2f8; border: 2px solid rgba(45,47,126,0.12); border-radius: 14px; padding: 1rem 1rem 0.5rem; margin-bottom: 0.6rem; transition: all 0.3s; }
+.phone-block.active-ph { background: white; border-color: var(--blue); box-shadow: 0 4px 16px rgba(26,159,212,0.15); }
+.phone-block.done-ph { background: rgba(29,185,122,0.06); border-color: var(--green); }
+.phone-block.locked-ph { opacity: 0.4; pointer-events: none; }
+.ph-header { font-size: 0.68rem; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+
+/* ── FRAGMENT PUZZLE ── */
+.frag-board { background: var(--navy); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; }
+.frag-board-lbl { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: rgba(255,255,255,0.5); letter-spacing: 0.15em; text-transform: uppercase; text-align: center; margin-bottom: 0.75rem; }
+.frag-slots { display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+.frag-slot { border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed rgba(255,255,255,0.25); transition: all 0.2s; cursor: pointer; }
+.frag-slot.s-a { width: 90px; height: 58px; }
+.frag-slot.s-b { width: 68px; height: 58px; }
+.frag-slot.s-c { width: 90px; height: 58px; }
+.frag-slot.filled-slot { border-style: solid; border-color: var(--orange); background: rgba(245,166,35,0.12); }
+.frag-slot-lbl { font-family: 'DM Mono', monospace; font-size: 0.52rem; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; }
+.frag-slot-val { font-family: 'DM Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--orange); }
+.frag-plus { color: rgba(255,255,255,0.4); font-size: 1.1rem; font-weight: 700; }
+.code-preview { text-align: center; margin-top: 0.75rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: rgba(255,255,255,0.5); letter-spacing: 0.15em; }
+.code-preview .cv { color: var(--orange); font-size: 0.95rem; font-weight: 700; }
+.frag-pool { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
+.frag-chip { padding: 0.6rem 1.1rem; border-radius: 10px; font-family: 'DM Mono', monospace; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.18s; user-select: none; border: 2px solid; }
+.frag-chip:hover { transform: translateY(-3px); }
+.frag-chip.used { opacity: 0.2; pointer-events: none; }
+
+/* ── REVEAL ── */
+#s-reveal { text-align: center; }
+.reveal-icon { font-size: 3.5rem; margin-bottom: 1rem; animation: bounce-in 0.65s cubic-bezier(.34,1.56,.64,1) both; }
+.reveal-h { font-size: 2rem; font-weight: 900; color: var(--navy); margin-bottom: 0.5rem; }
+.reveal-h .hl { color: var(--blue); }
+.code-showcase { background: var(--navy); border-radius: 18px; padding: 1.4rem; margin: 1.25rem 0; text-align: center; }
+.cs-lbl { font-size: 0.65rem; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.35rem; }
+.cs-val { font-family: 'DM Mono', monospace; font-size: clamp(1.1rem,4vw,1.7rem); font-weight: 700; color: var(--orange); letter-spacing: 0.25em; }
+.prog-bar2 { background: rgba(45,47,126,0.1); height: 5px; border-radius: 3px; margin: 1.25rem 0 0.4rem; overflow: hidden; }
+.prog-bar2-fill { height: 100%; background: linear-gradient(90deg, var(--navy), var(--blue), var(--orange)); border-radius: 3px; transition: width 1s ease; }
+.prog-txt { font-size: 0.65rem; font-weight: 700; color: var(--dim); text-align: right; margin-bottom: 1.25rem; }
+
+/* ── FINALE ── */
+#s-finale { text-align: center; }
+.fin-h { font-size: clamp(1.8rem,5vw,2.8rem); font-weight: 900; color: var(--navy); line-height: 1.05; margin-bottom: 0.75rem; }
+.fin-h .hl { color: var(--blue); }
+.inv-card { background: white; border: 2px solid rgba(45,47,126,0.1); border-radius: 18px; padding: 1.5rem; margin: 1.25rem 0; text-align: left; box-shadow: 0 4px 20px rgba(45,47,126,0.07); }
+.inv-row { display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.75rem 0; border-bottom: 1.5px solid rgba(45,47,126,0.07); }
+.inv-row:last-child { border: none; padding-bottom: 0; }
+.inv-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+.inv-key { font-size: 0.62rem; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.15rem; }
+.inv-val { font-size: 0.82rem; line-height: 1.5; color: var(--text); }
+.inv-val small { color: var(--dim); font-size: 0.72rem; }
+.full-code-box { background: var(--navy); border-radius: 14px; padding: 1.1rem; text-align: center; margin-bottom: 1.1rem; }
+.fcb-lbl { font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+.fcb-val { font-family: 'DM Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--orange); letter-spacing: 0.2em; }
+.fine { font-size: 0.65rem; color: var(--dim); line-height: 1.8; text-align: center; padding-top: 1rem; border-top: 2px solid rgba(45,47,126,0.07); }
+.fine a { color: var(--blue); font-weight: 700; text-decoration: none; }
+.fine .tagline { color: var(--navy); font-weight: 800; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div id="pbar" style="width:0%"></div>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="logo-blocks">
+      <div class="lb" style="width:9px;height:16px;background:#2d2f7e"></div>
+      <div class="lb" style="width:9px;height:11px;background:#f5a623"></div>
+      <div class="lb" style="width:9px;height:13px;background:#1a9fd4"></div>
+      <div class="lb" style="width:9px;height:9px;background:#e8214a"></div>
+    </div>
+    <div class="nav-title">revius <span>· kraak de code</span></div>
+  </div>
+  <div class="nav-r">
+    <div class="badge badge-lv" id="lv-badge">LVL 0/10</div>
+    <div class="badge badge-sc" id="sc-badge">★ 0</div>
+  </div>
+</nav>
+
+<!-- ═══ S0 INTRO ═══ -->
+<div id="s-intro" class="screen active">
+  <div class="intro-hero" style="font-size:4.5rem">📬</div>
+  <h1 class="intro-h1">Kraak de Code<span class="sub">— Revius College Rotterdam —</span></h1>
+  <p class="intro-desc">Een mysterieuze kist is onderweg naar jouw klas.<br><strong>10 opdrachten. Eén kluis. Alleen samen.</strong></p>
+  <div class="stats">
+    <div class="stat"><div class="stat-v">10</div><div class="stat-l">Opdrachten</div></div>
+    <div class="stat"><div class="stat-v">30</div><div class="stat-l">Leerlingen</div></div>
+    <div class="stat"><div class="stat-v">1</div><div class="stat-l">Kluis</div></div>
+    <div class="stat"><div class="stat-v">🏆</div><div class="stat-l">Top 25</div></div>
+  </div>
+  <div style="max-width:300px;width:100%">
+    <button class="btn btn-orange" id="btn-start">🚀 Start het avontuur!</button>
+  </div>
+</div>
+
+<!-- ═══ S1 MISSIE ═══ -->
+<div id="s-mission" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">01</div><div class="step-text">De Missie</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--navy),var(--blue),var(--orange),var(--pink))"></div>
+      <div class="card-tag">// Strikt vertrouwelijk</div>
+      <h2>📦 De kist is gearriveerd.</h2>
+      <div class="env-wrap" id="env-click">
+        <div class="env-inner"><div class="env-body"><div class="env-flap"></div><div class="env-seal">R</div></div></div>
+      </div>
+      <p>In de kist zit een <em>persoonlijke kaart</em> voor elke leerling. Op elke kaart staat een codefragment — verborgen voor het blote oog.<br><br><strong>Richt de camera. Onthul jouw fragment. Werk samen.</strong></p>
+      <button class="btn btn-primary" id="btn-ar">📷 Scan jouw kaart — Activeer AR</button>
+      <button class="btn btn-ghost" id="btn-skip-ar">Sla over → Opdracht 1</button>
+    </div>
+  </div>
+</div>
+
+<!-- AR OVERLAY -->
+<div id="ar-ov">
+  <div class="ar-lbl">📷 AR kaart scanner</div>
+  <div class="ar-vf">
+    <div class="ar-bg"></div><div class="ar-grid"></div><div class="ar-scan"></div>
+    <div class="arc tl"></div><div class="arc tr"></div><div class="arc bl"></div><div class="arc br"></div>
+    <div class="ar-mock"></div>
+    <div class="ar-status" id="ar-status">Kaart detecteren...</div>
+    <div class="ar-reveal" id="ar-reveal">
+      <div class="ar-code">R — 7</div>
+      <div class="ar-frag">✓ Fragment 1/3 onthuld!</div>
+    </div>
+  </div>
+  <button class="btn btn-orange" id="ar-ok" style="max-width:280px;display:none">✓ Fragment opgeslagen → Opdracht 1</button>
+  <button class="btn btn-ghost" id="ar-cancel" style="max-width:280px;border-color:rgba(255,255,255,0.25);color:white">✕ Annuleren</button>
+</div>
+
+<!-- ═══ S2 P1 CAESAR ═══ -->
+<div id="s-p1" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">02</div><div class="step-text">Opdracht 1 · Ontcijfer</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--navy),var(--blue))"></div>
+      <div class="kansen-row"><span class="kansen-lbl">Kansen</span><div class="kansen"><span class="kn" id="kn1a">🎯</span><span class="kn" id="kn1b">🎯</span><span class="kn" id="kn1c">🎯</span></div></div>
+      <h2>🔤 Ontcijfer het bericht</h2>
+      <p>Versleuteld met <em>Caesar-3</em>. Elke letter is 3 posities verschoven. Dit is het thema van Revius.</p>
+      <div class="seq-box"><div class="seq-nums">YRRU · HOONDHU</div><div class="seq-hint">// Verschuif elke letter 3 terug in het alfabet</div></div>
+      <label class="inp-label">Jouw antwoord</label>
+      <input class="inp" id="p1-inp" placeholder="_ _ _ _  · _ _ _ _ _ _" maxlength="15" autocomplete="off">
+      <button class="btn btn-primary" id="p1-btn">✓ Bevestig antwoord</button>
+      <button class="btn btn-ghost" id="p1-hint">💡 Hint</button>
+      <div class="fb" id="p1-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S3 P2 ANAGRAM ═══ -->
+<div id="s-p2" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">03</div><div class="step-text">Opdracht 2 · Anagram</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--orange),var(--pink))"></div>
+      <h2>🔀 Zet de letters goed</h2>
+      <p>De letters zijn door elkaar gegooid. <em>Tik een letter aan</em> om hem te plaatsen. Tik op een geplaatste letter om hem terug te halen.</p>
+      <div class="ana-lbl">↓ Antwoordrij — tik om letter terug te halen ↓</div>
+      <div class="answer-slots" id="answer-slots"></div>
+      <div class="ana-lbl">↓ Letterpool — tik om te plaatsen ↓</div>
+      <div class="letter-pool" id="letter-pool"></div>
+      <button class="btn btn-ghost" id="p2-reset">↺ Begin opnieuw</button>
+      <div class="fb" id="p2-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S4 P3 AUDIO ═══ -->
+<div id="s-p3" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">04</div><div class="step-text">Opdracht 3 · Luister</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--blue),var(--navy))"></div>
+      <div class="kansen-row"><span class="kansen-lbl">Kansen</span><div class="kansen"><span class="kn" id="kn3a">🎯</span><span class="kn" id="kn3b">🎯</span><span class="kn" id="kn3c">🎯</span></div></div>
+      <h2>🎵 Luister en tel</h2>
+      <p>Speel het geluidsfragment af. <em>Hoeveel kloppen hoor je?</em> Tel hardop mee met de klas.</p>
+      <div class="audio-box">
+        <div class="audio-viz" id="audio-viz">
+          <div class="a-bar" style="--h:10px;--spd:.4s;height:4px"></div><div class="a-bar" style="--h:26px;--spd:.5s;height:4px"></div>
+          <div class="a-bar" style="--h:18px;--spd:.35s;height:4px"></div><div class="a-bar" style="--h:34px;--spd:.6s;height:4px"></div>
+          <div class="a-bar" style="--h:22px;--spd:.45s;height:4px"></div><div class="a-bar" style="--h:30px;--spd:.55s;height:4px"></div>
+          <div class="a-bar" style="--h:14px;--spd:.4s;height:4px"></div><div class="a-bar" style="--h:38px;--spd:.5s;height:4px"></div>
+          <div class="a-bar" style="--h:20px;--spd:.45s;height:4px"></div><div class="a-bar" style="--h:28px;--spd:.6s;height:4px"></div>
+        </div>
+        <div class="audio-status" id="audio-st">Klaar om af te spelen</div>
+        <button class="play-btn" id="play-btn">▶ Speel geluid</button>
+      </div>
+      <label class="inp-label">Hoeveel kloppen hoorde je?</label>
+      <input class="inp" id="p3-inp" type="number" placeholder="___">
+      <button class="btn btn-primary" id="p3-btn">✓ Bevestig antwoord</button>
+      <button class="btn btn-ghost" id="p3-hint">💡 Hint</button>
+      <div class="fb" id="p3-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S5 P4 TEAM ═══ -->
+<div id="s-p4" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">05</div><div class="step-text">Opdracht 4 · Klas beslist</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--green),var(--blue))"></div>
+      <div class="kansen-row"><span class="kansen-lbl">Kansen</span><div class="kansen"><span class="kn" id="kn4a">🎯</span><span class="kn" id="kn4b">🎯</span><span class="kn" id="kn4c">🎯</span></div></div>
+      <h2>🤝 Stem als klas</h2>
+      <p>Revius leeft naar <em>"Voor Elkaar"</em>. Welke activiteit past hier het BESTE bij? <strong>Bespreek het — kies samen.</strong></p>
+      <div class="t-grid" id="t-grid4">
+        <div class="t-card" data-ans="w"><span class="t-ico">🏆</span><div class="t-name">Winnen ten koste van alles</div></div>
+        <div class="t-card" data-ans="c"><span class="t-ico">🌱</span><div class="t-name">Kerstpakketten rondbrengen voor de buurt</div></div>
+        <div class="t-card" data-ans="w"><span class="t-ico">📱</span><div class="t-name">Zoveel mogelijk volgers verzamelen</div></div>
+        <div class="t-card" data-ans="w"><span class="t-ico">🏠</span><div class="t-name">Gewoon lekker thuisblijven</div></div>
+      </div>
+      <div class="fb" id="p4-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S6 P5 ROOSEVELT ═══ -->
+<div id="s-p5" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">06</div><div class="step-text">Opdracht 5 · Locatie</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--blue),var(--pink))"></div>
+      <div class="kansen-row"><span class="kansen-lbl">Kansen</span><div class="kansen"><span class="kn" id="kn5a">🎯</span><span class="kn" id="kn5b">🎯</span><span class="kn" id="kn5c">🎯</span></div></div>
+      <h2>📍 Rotterdam Zevenkamp</h2>
+      <p>De school staat aan de <em>President Rooseveltweg</em>. Maar welke Roosevelt was dit? Er zijn er twee beroemd.</p>
+      <div class="gps-box">
+        <div class="gps-grid"></div>
+        <div class="gps-street"></div>
+        <div class="gps-pin">📍</div>
+        <div class="gps-street"></div>
+        <div class="gps-coords">51.9603° N · 4.5585° E · Rotterdam Zevenkamp</div>
+      </div>
+      <div class="gps-q">Welke Roosevelt leidde Amerika door de <strong>Tweede Wereldoorlog</strong> en de <strong>Grote Depressie</strong>? Kies de juiste, en typ daarna zijn volledige voornaam.</div>
+      <div class="t-grid" id="r-grid" style="margin-bottom:1rem">
+        <div class="t-card" data-r="w"><span class="t-ico">🤠</span><div class="t-name">Theodore Roosevelt<br><small style="color:var(--dim);font-size:0.65rem">26e president · Rough Rider</small></div></div>
+        <div class="t-card" data-r="c"><span class="t-ico">♿</span><div class="t-name">Franklin Roosevelt<br><small style="color:var(--dim);font-size:0.65rem">32e president · New Deal</small></div></div>
+        <div class="t-card" data-r="w"><span class="t-ico">🎖️</span><div class="t-name">Eleanor Roosevelt<br><small style="color:var(--dim);font-size:0.65rem">First Lady · VN-delegee</small></div></div>
+        <div class="t-card" data-r="w"><span class="t-ico">🌍</span><div class="t-name">Kermit Roosevelt<br><small style="color:var(--dim);font-size:0.65rem">Zoon van Theodore</small></div></div>
+      </div>
+      <div id="p5-name-wrap" style="display:none">
+        <label class="inp-label">Typ zijn volledige voornaam (inclusief tweede naam)</label>
+        <input class="inp" id="p5-inp" placeholder="_ _ _ _ _ _ _ _  _ _ _ _ _ _" maxlength="25" autocomplete="off">
+        <button class="btn btn-primary" id="p5-btn">✓ Bevestig naam</button>
+      </div>
+      <button class="btn btn-ghost" id="p5-hint">💡 Hint</button>
+      <div class="fb" id="p5-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S7 P6 REKENRIJ ═══ -->
+<div id="s-p6" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">07</div><div class="step-text">Opdracht 6 · Patroon</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--orange),var(--navy))"></div>
+      <div class="kansen-row"><span class="kansen-lbl">Kansen</span><div class="kansen"><span class="kn" id="kn6a">🎯</span><span class="kn" id="kn6b">🎯</span><span class="kn" id="kn6c">🎯</span></div></div>
+      <h2>🔢 Vind het patroon</h2>
+      <p>Revius wil groeien van <em>490 naar 600 leerlingen</em>. De groeistappen zijn verborgen in de rij. Vind het ontbrekende getal.</p>
+      <div class="seq-box"><div class="seq-nums">490 · 510 · 530 · 550 · <span class="miss">?</span></div><div class="seq-hint">// Elke stap = hetzelfde getal</div></div>
+      <label class="inp-label">Het ontbrekende getal</label>
+      <input class="inp" id="p6-inp" type="number" placeholder="___">
+      <button class="btn btn-primary" id="p6-btn">✓ Bevestig antwoord</button>
+      <div class="fb" id="p6-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S8 P7 DRIE TELEFOONS ═══ -->
+<div id="s-p7" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">08</div><div class="step-text">Opdracht 7 · 3 Telefoons</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--pink),var(--orange),var(--blue))"></div>
+      <h2>📱📱📱 Splits de klas!</h2>
+      <p><strong>Verdeel de klas in 3 groepen.</strong> Elke groep voert één kernwaarde in op hun eigen telefoon. Doe het in volgorde: <em>Betrokken → Vormend → Toekomstgericht</em>. Binnen 90 seconden!</p>
+      <div class="cd-wrap">
+        <div class="cd-num" id="cd-num">90</div>
+        <div class="cd-sub">seconden resterend</div>
+        <div class="cd-track"><div class="cd-fill" id="cd-fill" style="width:100%"></div></div>
+      </div>
+      <div class="phone-block active-ph" id="ph1">
+        <div class="ph-header">📱 Telefoon 1 — Groep A · Jij bent aan de beurt!</div>
+        <label class="inp-label">Kernwaarde 1</label>
+        <input class="inp" id="p7-inp1" placeholder="Type een kernwaarde in..." maxlength="20" autocomplete="off">
+        <button class="btn btn-primary" id="p7-b1" style="display:none">✓ Indienen — geef door aan groep B!</button>
+      </div>
+      <div class="phone-block locked-ph" id="ph2">
+        <div class="ph-header">📱 Telefoon 2 — Groep B · Wacht op groep A...</div>
+        <label class="inp-label">Kernwaarde 2</label>
+        <input class="inp" id="p7-inp2" placeholder="Type een kernwaarde in..." maxlength="20" autocomplete="off" disabled>
+        <button class="btn btn-primary" id="p7-b2" style="display:none">✓ Indienen — geef door aan groep C!</button>
+      </div>
+      <div class="phone-block locked-ph" id="ph3">
+        <div class="ph-header">📱 Telefoon 3 — Groep C · Wacht op groep B...</div>
+        <label class="inp-label">Kernwaarde 3</label>
+        <input class="inp" id="p7-inp3" placeholder="Type een kernwaarde in..." maxlength="20" autocomplete="off" disabled>
+        <button class="btn btn-primary" id="p7-b3" style="display:none">✓ Indienen!</button>
+      </div>
+      <button class="btn btn-orange" id="p7-start">⚡ START DE KLOK! — Geef aan groep A</button>
+      <div class="fb" id="p7-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S9 P8 REBUS ═══ -->
+<div id="s-p8" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">09</div><div class="step-text">Opdracht 8 · Rebus</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--purple),var(--navy))"></div>
+      <div class="kansen-row"><span class="kansen-lbl">Kansen</span><div class="kansen"><span class="kn" id="kn8a">🎯</span><span class="kn" id="kn8b">🎯</span><span class="kn" id="kn8c">🎯</span></div></div>
+      <h2>🧩 Getallen naar letters</h2>
+      <p>Elk getal is een letter. <em>A=1, B=2, C=3...</em> Welk woord vormen deze zes getallen?</p>
+      <div class="seq-box"><div class="seq-nums" style="color:var(--navy)">18 · 5 · 22 · 9 · 21 · 19</div><div class="seq-hint">// A=1, B=2 ... Z=26</div></div>
+      <label class="inp-label">Het woord</label>
+      <input class="inp" id="p8-inp" placeholder="_ _ _ _ _ _" maxlength="10" autocomplete="off">
+      <button class="btn btn-primary" id="p8-btn">✓ Bevestig antwoord</button>
+      <button class="btn btn-ghost" id="p8-hint">💡 Hint</button>
+      <div class="fb" id="p8-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S10 P9 FRAGMENTEN ═══ -->
+<div id="s-p9" class="screen">
+  <div class="panel">
+    <div class="step-lbl"><div class="step-dot">10</div><div class="step-text">Finale · Kluis</div><div class="step-line"></div></div>
+    <div class="card">
+      <div class="card-stripe" style="background:linear-gradient(90deg,var(--navy),var(--orange),var(--blue),var(--pink))"></div>
+      <div class="kansen-row"><span class="kansen-lbl">Kansen</span><div class="kansen"><span class="kn" id="kn9a">🎯</span><span class="kn" id="kn9b">🎯</span><span class="kn" id="kn9c">🎯</span></div></div>
+      <h2>🔐 Voeg de fragmenten samen</h2>
+      <p>Jullie hebben <em>drie fragmenten</em> verzameld. Klik elk correct fragment aan om het te plaatsen. De kluis berekent de code zelf.</p>
+      <div class="frag-board">
+        <div class="frag-board-lbl">// Klik fragmenten aan om ze te plaatsen</div>
+        <div class="frag-slots">
+          <div class="frag-slot s-a" id="slot-a"><div class="frag-slot-lbl">SLOT A</div></div>
+          <div class="frag-plus">+</div>
+          <div class="frag-slot s-b" id="slot-b"><div class="frag-slot-lbl">SLOT B</div></div>
+          <div class="frag-plus">+</div>
+          <div class="frag-slot s-c" id="slot-c"><div class="frag-slot-lbl">SLOT C</div></div>
+        </div>
+        <div class="code-preview">Sleutelcode: <span class="cv" id="code-prev">? · ? · ?</span></div>
+      </div>
+      <div class="frag-pool" id="frag-pool">
+        <div class="frag-chip" data-val="R" data-slot="a" style="background:rgba(45,47,126,0.08);border-color:var(--navy);color:var(--navy)">R</div>
+        <div class="frag-chip" data-val="7" data-slot="b" style="background:rgba(91,61,143,0.1);border-color:var(--purple);color:var(--purple)">7</div>
+        <div class="frag-chip" data-val="570" data-slot="c" style="background:rgba(245,166,35,0.1);border-color:var(--orange);color:var(--orange)">570</div>
+        <div class="frag-chip" data-val="42" data-slot="b" style="background:rgba(232,33,74,0.08);border-color:var(--red);color:var(--red)">42</div>
+        <div class="frag-chip" data-val="S" data-slot="a" style="background:rgba(232,33,74,0.08);border-color:var(--red);color:var(--red)">S</div>
+        <div class="frag-chip" data-val="490" data-slot="c" style="background:rgba(232,33,74,0.08);border-color:var(--red);color:var(--red)">490</div>
+      </div>
+      <button class="btn btn-primary" id="p9-btn" disabled>🔓 OPEN DE KLUIS!</button>
+      <button class="btn btn-ghost" id="p9-reset">↺ Reset fragmenten</button>
+      <button class="btn btn-ghost" id="p9-hint">💡 Hint</button>
+      <div class="fb" id="p9-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ REVEAL ═══ -->
+<div id="s-reveal" class="screen">
+  <div class="panel" style="text-align:center">
+    <div class="reveal-icon">🎉🔓🏆</div>
+    <h2 class="reveal-h">Alle codes <span class="hl">gekraakt!</span></h2>
+    <p style="color:var(--dim);font-size:0.88rem;line-height:1.85;margin-bottom:0.5rem">Jullie klas heeft alle 10 opdrachten voltooid.<br><strong style="color:var(--navy)">De sleutelcode is vrijgegeven.</strong></p>
+    <div class="code-showcase"><div class="cs-lbl">Jullie complete sleutelcode</div><div class="cs-val">R · 7 · 570</div></div>
+    <div class="prog-bar2"><div class="prog-bar2-fill" id="rev-prog" style="width:0%"></div></div>
+    <div class="prog-txt">10 van 10 opdrachten voltooid 🎯</div>
+    <button class="btn btn-orange" id="btn-finale">🏆 Bekijk jullie uitnodiging →</button>
+  </div>
+</div>
+
+<!-- ═══ FINALE ═══ -->
+<div id="s-finale" class="screen">
+  <div class="panel">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-size:2.5rem;margin-bottom:0.75rem">🎓🔑✨</div>
+      <h1 class="fin-h">Jullie klas is<br><span class="hl">uitgenodigd!</span></h1>
+      <p style="font-size:0.88rem;color:var(--dim);line-height:1.8">Kom de school ontdekken — niet via een folder, maar door hem zelf te beleven.</p>
+    </div>
+    <div class="inv-card">
+      <div class="inv-row"><div class="inv-icon">🏫</div><div><div class="inv-key">School</div><div class="inv-val">Revius College<br><small>President Rooseveltweg 11 · 3068 TR Rotterdam Zevenkamp</small></div></div></div>
+      <div class="inv-row"><div class="inv-icon">📞</div><div><div class="inv-key">Contact</div><div class="inv-val">(010) 286 60 00<br><small>inforevius@driestarwartburg.nl</small></div></div></div>
+      <div class="inv-row"><div class="inv-icon">📅</div><div><div class="inv-key">Open Dag</div><div class="inv-val">Mei / Juni 2026<br><small>Persoonlijke uitnodiging voor de top 25 klassen</small></div></div></div>
+      <div class="inv-row"><div class="inv-icon">🔒</div><div><div class="inv-key">De Finale</div><div class="inv-val">Kom als klas · Werk samen · Open de kluis<br><small>Alleen de top 25 klassen van Rotterdam komen door</small></div></div></div>
+      <div class="inv-row"><div class="inv-icon">🎓</div><div><div class="inv-key">Profielen</div><div class="inv-val">vmbo · havo · vwo<br><small>Betrokken · Vormend · Toekomstgericht</small></div></div></div>
+    </div>
+    <div class="full-code-box"><div class="fcb-lbl">Jullie sleutelcode</div><div class="fcb-val">R · 7 · 570</div></div>
+    <button class="btn btn-orange" id="btn-register">✓ Schrijf jullie klas in voor de finale →</button>
+    <div class="fine">
+      Revius College · Driestar-Wartburg · Rotterdam<br>
+      <span class="tagline">"Voor Elkaar"</span> — Betrokken · Vormend · Toekomstgericht<br><br>
+      <a href="tel:0102866000">(010) 286 60 00</a> · <a href="mailto:inforevius@driestarwartburg.nl">inforevius@driestarwartburg.nl</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+// ── STATE ──
+var score = 0;
+var SCREENS = ['s-intro','s-mission','s-p1','s-p2','s-p3','s-p4','s-p5','s-p6','s-p7','s-p8','s-p9','s-reveal','s-finale'];
+var LVL_MAP = {'s-intro':0,'s-mission':1,'s-p1':2,'s-p2':3,'s-p3':4,'s-p4':5,'s-p5':6,'s-p6':7,'s-p7':8,'s-p8':9,'s-p9':10,'s-reveal':11,'s-finale':12};
+
+// ── HELPERS ──
+function goTo(id) {
+  SCREENS.forEach(function(s){ var e=document.getElementById(s); if(e) e.classList.remove('active'); });
+  var el=document.getElementById(id); if(el){ el.classList.add('active'); window.scrollTo(0,0); }
+  var lv=LVL_MAP[id]||0;
+  document.getElementById('pbar').style.width=Math.round((lv/12)*100)+'%';
+  document.getElementById('lv-badge').textContent='LVL '+Math.min(lv,10)+'/10';
+  if(id==='s-p2') initAnagram();
+  if(id==='s-reveal') setTimeout(function(){ document.getElementById('rev-prog').style.width='100%'; },400);
+}
+
+function pts(n){ score+=n; document.getElementById('sc-badge').textContent='★ '+score; }
+
+function fb(id,type,msg){ var e=document.getElementById(id); e.className='fb '+type; e.textContent=msg; }
+
+function shakeInp(id){ var e=document.getElementById(id); e.className='inp bad'; setTimeout(function(){ e.className='inp'; e.value=''; },380); }
+
+function loseKans(prefix, n, fbId, hintMsg){
+  var ids=['a','b','c'], lostIdx=3-n;
+  var dot=document.getElementById('kn'+prefix+ids[lostIdx]);
+  if(dot) dot.classList.add('gone');
+  if(n<=0) fb(fbId,'tip','💡 Hint: '+hintMsg);
+  else fb(fbId,'bad','✗ Niet goed. Nog '+n+(n===1?' kans.':' kansen.')+(n===1?' Hint: '+hintMsg:''));
+}
+
+// ── NAV ──
+document.getElementById('btn-start').addEventListener('click', function(){ goTo('s-mission'); });
+
+// ── MISSION ──
+document.getElementById('env-click').addEventListener('click', function(){ startAR(); });
+document.getElementById('btn-ar').addEventListener('click', function(){ startAR(); });
+document.getElementById('btn-skip-ar').addEventListener('click', function(){ goTo('s-p1'); });
+
+// ── AR ──
+var arT1,arT2,arT3;
+function startAR(){
+  var ov=document.getElementById('ar-ov'); ov.style.display='flex';
+  var st=document.getElementById('ar-status'), rv=document.getElementById('ar-reveal');
+  var ok=document.getElementById('ar-ok'), cn=document.getElementById('ar-cancel');
+  st.style.display='block'; st.textContent='Kaart detecteren...';
+  rv.classList.remove('show'); ok.style.display='none'; cn.style.display='flex';
+  arT1=setTimeout(function(){ st.textContent='✓ Kaart herkend — decoderen...'; },1800);
+  arT2=setTimeout(function(){ st.textContent='Fragment ontgrendelen...'; },3000);
+  arT3=setTimeout(function(){ st.style.display='none'; rv.classList.add('show'); ok.style.display='flex'; cn.style.display='none'; },4200);
+}
+document.getElementById('ar-ok').addEventListener('click', function(){ document.getElementById('ar-ov').style.display='none'; pts(50); goTo('s-p1'); });
+document.getElementById('ar-cancel').addEventListener('click', function(){ clearTimeout(arT1);clearTimeout(arT2);clearTimeout(arT3); document.getElementById('ar-ov').style.display='none'; goTo('s-p1'); });
+
+// ── P1 CAESAR ──
+var p1k=3;
+function chk1(){
+  var v=document.getElementById('p1-inp').value.trim().toUpperCase().replace(/\s+/g,' ');
+  if(!v) return;
+  if(v==='VOOR ELKAAR'||v==='VOORELKAAR'){
+    document.getElementById('p1-inp').className='inp ok';
+    document.getElementById('p1-btn').disabled=true;
+    fb('p1-fb','ok','✓ Correct! "Voor Elkaar" — het thema van Revius! +100 punten 🎉');
+    pts(100); setTimeout(function(){ goTo('s-p2'); },1400);
+  } else { shakeInp('p1-inp'); loseKans('1',--p1k,'p1-fb','Y→V, R→O, R→O, U→R = VOOR. Doe het tweede woord hetzelfde.'); }
+}
+document.getElementById('p1-btn').addEventListener('click', chk1);
+document.getElementById('p1-hint').addEventListener('click', function(){ fb('p1-fb','tip','💡 Caesar-3: Y→V, R→O, R→O, U→R = VOOR. Doe hetzelfde voor HOONDHU.'); });
+document.getElementById('p1-inp').addEventListener('keydown', function(e){ if(e.key==='Enter') chk1(); });
+
+// ── P2 ANAGRAM ──
+var AW='TALENT', aPool=[], aPlaced=[];
+function initAnagram(){
+  var letters=AW.split('').sort(function(){ return Math.random()-.5; });
+  aPool=letters.map(function(l,i){ return {letter:l,id:i,used:false}; });
+  aPlaced=[null,null,null,null,null,null];
+  document.getElementById('p2-fb').className='fb';
+  document.getElementById('p2-reset').disabled=false;
+  renderAnagram();
+}
+function renderAnagram(){
+  var pool=document.getElementById('letter-pool'), slots=document.getElementById('answer-slots');
+  if(!pool||!slots) return;
+  pool.innerHTML=aPool.map(function(item,i){
+    return '<div class="l-tile'+(item.used?' used':'')+'" data-pi="'+i+'">'+item.letter+'</div>';
+  }).join('');
+  slots.innerHTML=aPlaced.map(function(l,i){
+    return '<div class="a-slot'+(l?' filled':'')+'" data-si="'+i+'">'+(l?l.letter:'')+'</div>';
+  }).join('');
+  pool.querySelectorAll('.l-tile:not(.used)').forEach(function(t){
+    t.addEventListener('click', function(){ placeLetter(parseInt(t.dataset.pi)); });
+  });
+  slots.querySelectorAll('.a-slot.filled').forEach(function(s){
+    s.addEventListener('click', function(){ removeLetter(parseInt(s.dataset.si)); });
+  });
+  if(aPlaced.every(function(l){ return l!==null; })){
+    var word=aPlaced.map(function(l){ return l.letter; }).join('');
+    setTimeout(function(){ checkAnagram(word); },200);
+  }
+}
+function placeLetter(i){ if(aPool[i].used) return; var e=aPlaced.indexOf(null); if(e===-1) return; aPool[i].used=true; aPlaced[e]={letter:aPool[i].letter,pi:i}; renderAnagram(); }
+function removeLetter(i){ var p=aPlaced[i]; if(!p) return; aPool[p.pi].used=false; aPlaced[i]=null; renderAnagram(); }
+function checkAnagram(word){
+  if(word===AW){
+    document.querySelectorAll('.a-slot').forEach(function(s){ s.classList.add('correct'); });
+    document.getElementById('p2-reset').disabled=true;
+    fb('p2-fb','ok','✓ TALENT! Revius helpt jou jouw talenten ontdekken! +100 punten ✨');
+    pts(100); setTimeout(function(){ goTo('s-p3'); },1800);
+  } else {
+    fb('p2-fb','bad','✗ Niet helemaal. Letters worden teruggezet — probeer opnieuw!');
+    setTimeout(function(){ aPool.forEach(function(i){ i.used=false; }); aPlaced=[null,null,null,null,null,null]; document.getElementById('p2-fb').className='fb'; renderAnagram(); },1200);
+  }
+}
+document.getElementById('p2-reset').addEventListener('click', function(){ aPool.forEach(function(i){ i.used=false; }); aPlaced=[null,null,null,null,null,null]; document.getElementById('p2-fb').className='fb'; renderAnagram(); });
+
+// ── P3 AUDIO ──
+var p3k=3;
+document.getElementById('play-btn').addEventListener('click', function(){
+  var viz=document.getElementById('audio-viz'), st=document.getElementById('audio-st'), btn=document.getElementById('play-btn');
+  viz.classList.add('playing'); st.textContent='▶ Bezig...'; btn.disabled=true;
+  try {
+    var ctx=new(window.AudioContext||window.webkitAudioContext)();
+    for(var i=0;i<7;i++){
+      (function(i){ var o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=880;
+        g.gain.setValueAtTime(0,ctx.currentTime+i*.45); g.gain.linearRampToValueAtTime(0.3,ctx.currentTime+i*.45+.05); g.gain.linearRampToValueAtTime(0,ctx.currentTime+i*.45+.25);
+        o.start(ctx.currentTime+i*.45); o.stop(ctx.currentTime+i*.45+.3); })(i);
+    }
+    setTimeout(function(){ viz.classList.remove('playing'); st.textContent='✓ Klaar — hoeveel kloppen?'; btn.disabled=false; },7*450+400);
+  } catch(e){ viz.classList.remove('playing'); st.textContent='🔇 Geen audio — antwoord is 7'; btn.disabled=false; }
+});
+function chk3(){
+  var v=parseInt(document.getElementById('p3-inp').value);
+  if(!v) return;
+  if(v===7){ document.getElementById('p3-inp').className='inp ok'; document.getElementById('p3-btn').disabled=true; fb('p3-fb','ok','✓ 7 kloppen! +100 punten 🎵'); pts(100); setTimeout(function(){ goTo('s-p4'); },1400); }
+  else { shakeInp('p3-inp'); loseKans('3',--p3k,'p3-fb','Speel opnieuw en tel hardop mee. Het antwoord is een enkelvoudig cijfer.'); }
+}
+document.getElementById('p3-btn').addEventListener('click', chk3);
+document.getElementById('p3-hint').addEventListener('click', function(){ fb('p3-fb','tip','💡 Druk nogmaals op afspelen en tel elke piep: 1... 2... 3...'); });
+document.getElementById('p3-inp').addEventListener('keydown', function(e){ if(e.key==='Enter') chk3(); });
+
+// ── P4 TEAM ──
+var p4k=3;
+document.getElementById('t-grid4').querySelectorAll('.t-card').forEach(function(card){
+  card.addEventListener('click', function(){
+    if(card.dataset.ans==='c'){
+      card.classList.add('selected');
+      document.getElementById('t-grid4').querySelectorAll('.t-card').forEach(function(c){ c.style.pointerEvents='none'; });
+      fb('p4-fb','ok','✓ Correct! Kerstpakketten — échte betrokkenheid bij de buurt. +150 punten 🤝');
+      pts(150); setTimeout(function(){ goTo('s-p5'); },1600);
+    } else {
+      p4k--; card.classList.add('wrong'); setTimeout(function(){ card.classList.remove('wrong'); },350);
+      fb('p4-fb','bad','✗ Denk aan "Voor Elkaar". Wat doet Revius echt voor de buurt? Nog '+p4k+' kansen.');
+      if(p4k<=0) setTimeout(function(){ goTo('s-p5'); },1500);
+    }
+  });
+});
+
+// ── P5 ROOSEVELT ──
+var p5k=3, p5step=1;
+document.getElementById('r-grid').querySelectorAll('.t-card').forEach(function(card){
+  card.addEventListener('click', function(){
+    if(card.dataset.r==='c'){
+      card.classList.add('selected');
+      document.getElementById('r-grid').querySelectorAll('.t-card').forEach(function(c){ c.style.pointerEvents='none'; });
+      fb('p5-fb','ok','✓ Correct! Franklin Roosevelt. Typ nu zijn volledige voornaam inclusief tweede naam.');
+      document.getElementById('p5-name-wrap').style.display='block'; p5step=2;
+    } else {
+      p5k--; card.classList.add('wrong'); setTimeout(function(){ card.classList.remove('wrong'); },350);
+      loseKans('5',p5k,'p5-fb','Wie leidde in WO2 én de Grote Depressie?');
+      if(p5k<=0) document.getElementById('p5-name-wrap').style.display='block';
+    }
+  });
+});
+function chk5(){
+  if(p5step<2) return;
+  var v=document.getElementById('p5-inp').value.trim().toUpperCase();
+  if(!v) return;
+  if(v==='FRANKLIN DELANO'||v==='FRANKLIN DELANO ROOSEVELT'||v==='FRANKLIN'){
+    document.getElementById('p5-inp').className='inp ok'; document.getElementById('p5-btn').disabled=true;
+    fb('p5-fb','ok','✓ Franklin Delano Roosevelt — volledige naam correct! +150 punten 📍');
+    pts(150); setTimeout(function(){ goTo('s-p6'); },1400);
+  } else { shakeInp('p5-inp'); loseKans('5',--p5k,'p5-fb','Zijn tweede naam was Delano. Dus: Franklin Delano.'); }
+}
+document.getElementById('p5-btn').addEventListener('click', chk5);
+document.getElementById('p5-hint').addEventListener('click', function(){
+  if(p5step===1) fb('p5-fb','tip','💡 Welke Roosevelt zat in een rolstoel en stond bekend om de New Deal?');
+  else fb('p5-fb','tip','💡 Zijn naam: Franklin Delano Roosevelt. Typ de twee voornamen.');
+});
+document.getElementById('p5-inp').addEventListener('keydown', function(e){ if(e.key==='Enter') chk5(); });
+
+// ── P6 REKENRIJ ──
+var p6k=3;
+function chk6(){
+  var v=parseInt(document.getElementById('p6-inp').value);
+  if(!v) return;
+  if(v===570){ document.getElementById('p6-inp').className='inp ok'; document.getElementById('p6-btn').disabled=true; fb('p6-fb','ok','✓ 490→510→530→550→570 — stap van 20! +100 punten 🔢'); pts(100); setTimeout(function(){ goTo('s-p7'); },1400); }
+  else { shakeInp('p6-inp'); loseKans('6',--p6k,'p6-fb','490→510 is +20. 510→530 is ook +20. Ga door...'); }
+}
+document.getElementById('p6-btn').addEventListener('click', chk6);
+document.getElementById('p6-inp').addEventListener('keydown', function(e){ if(e.key==='Enter') chk6(); });
+
+// ── P7 DRIE TELEFOONS ──
+var cdSec=90, cdTimer=null, p7going=false;
+var p7ans=['BETROKKEN','VORMEND','TOEKOMSTGERICHT'];
+document.getElementById('p7-start').addEventListener('click', function(){
+  if(p7going) return; p7going=true;
+  document.getElementById('p7-start').style.display='none';
+  document.getElementById('p7-b1').style.display='flex';
+  document.getElementById('p7-inp1').focus();
+  cdTimer=setInterval(function(){
+    cdSec--; var num=document.getElementById('cd-num'); num.textContent=cdSec;
+    document.getElementById('cd-fill').style.width=(cdSec/90*100)+'%';
+    if(cdSec<=15) num.classList.add('urgent');
+    if(cdSec<=0){ clearInterval(cdTimer); fb('p7-fb','bad','⏰ Tijd is om! Maar probeer door te gaan.'); }
+  },1000);
+});
+function chkPhone(n){
+  var inp=document.getElementById('p7-inp'+n), v=inp.value.trim().toUpperCase();
+  if(!v) return;
+  if(v===p7ans[n-1]){
+    inp.className='inp ok'; document.getElementById('p7-b'+n).style.display='none';
+    document.getElementById('ph'+n).className='phone-block done-ph';
+    if(n<3){
+      fb('p7-fb','ok','✓ Groep '+(n===1?'A':'B')+' correct! Geef door aan groep '+(n===1?'B':'C')+'!');
+      var nph=document.getElementById('ph'+(n+1)), ni=document.getElementById('p7-inp'+(n+1));
+      nph.className='phone-block active-ph'; ni.disabled=false; ni.focus();
+      var nh=nph.querySelector('.ph-header');
+      if(nh) nh.textContent='📱 Telefoon '+(n+1)+' — Groep '+(n===1?'B':'C')+' · Jij bent aan de beurt!';
+      document.getElementById('p7-b'+(n+1)).style.display='flex';
+    } else {
+      if(cdTimer) clearInterval(cdTimer);
+      var bonus=cdSec>60?250:cdSec>30?200:cdSec>10?150:100;
+      fb('p7-fb','ok','🎉 ALLE DRIE CORRECT! Nog '+cdSec+' seconden over! +'+bonus+' punten ⚡');
+      pts(bonus); setTimeout(function(){ goTo('s-p8'); },2000);
+    }
+  } else {
+    inp.className='inp bad'; setTimeout(function(){ inp.className='inp'; inp.value=''; inp.focus(); },380);
+    fb('p7-fb','bad','✗ Niet goed. Volgorde: Betrokken → Vormend → Toekomstgericht. Probeer opnieuw!');
+  }
+}
+[1,2,3].forEach(function(n){
+  document.getElementById('p7-b'+n).addEventListener('click', function(){ chkPhone(n); });
+  document.getElementById('p7-inp'+n).addEventListener('keydown', function(e){ if(e.key==='Enter') chkPhone(n); });
+});
+
+// ── P8 REBUS ──
+var p8k=3;
+function chk8(){
+  var v=document.getElementById('p8-inp').value.trim().toUpperCase();
+  if(!v) return;
+  if(v==='REVIUS'){ document.getElementById('p8-inp').className='inp ok'; document.getElementById('p8-btn').disabled=true; fb('p8-fb','ok','✓ R·E·V·I·U·S — jullie school! +150 punten 🧩'); pts(150); setTimeout(function(){ goTo('s-p9'); },1400); }
+  else { shakeInp('p8-inp'); loseKans('8',--p8k,'p8-fb','18=R, 5=E, 22=V, 9=I, 21=U, 19=S. Welk woord vormen die letters?'); }
+}
+document.getElementById('p8-btn').addEventListener('click', chk8);
+document.getElementById('p8-hint').addEventListener('click', function(){ fb('p8-fb','tip','💡 18=R, 5=E, 22=V — het is de naam van jullie school!'); });
+document.getElementById('p8-inp').addEventListener('keydown', function(e){ if(e.key==='Enter') chk8(); });
+
+// ── P9 FRAGMENTEN ──
+var p9placed={a:null,b:null,c:null};
+var p9correct={a:'R',b:'7',c:'570'};
+function updatePreview(){
+  var t=(p9placed.a||'?')+' · '+(p9placed.b||'?')+' · '+(p9placed.c||'?');
+  document.getElementById('code-prev').textContent=t;
+  document.getElementById('p9-btn').disabled=!(p9placed.a&&p9placed.b&&p9placed.c);
+}
+function placeChip(chip){
+  if(chip.dataset.used==='true') return;
+  var sl=chip.dataset.slot, slotEl=document.getElementById('slot-'+sl);
+  if(slotEl.dataset.placed==='true'){ fb('p9-fb','tip','💡 Dit slot is al bezet. Reset om opnieuw te beginnen.'); return; }
+  chip.dataset.used='true'; chip.classList.add('used');
+  p9placed[sl]=chip.dataset.val;
+  slotEl.dataset.placed='true'; slotEl.classList.add('filled-slot');
+  slotEl.innerHTML='<div class="frag-slot-val">'+chip.dataset.val+'</div>';
+  updatePreview();
+}
+document.getElementById('frag-pool').querySelectorAll('.frag-chip').forEach(function(chip){
+  chip.addEventListener('click', function(){ placeChip(chip); });
+});
+document.getElementById('p9-reset').addEventListener('click', function(){
+  p9placed={a:null,b:null,c:null};
+  document.getElementById('frag-pool').querySelectorAll('.frag-chip').forEach(function(c){ c.dataset.used='false'; c.classList.remove('used'); });
+  ['a','b','c'].forEach(function(sl){
+    var s=document.getElementById('slot-'+sl); s.dataset.placed='false'; s.classList.remove('filled-slot');
+    s.innerHTML='<div class="frag-slot-lbl">SLOT '+sl.toUpperCase()+'</div>';
+  });
+  document.getElementById('code-prev').textContent='? · ? · ?';
+  document.getElementById('p9-btn').disabled=true;
+  document.getElementById('p9-fb').className='fb';
+});
+document.getElementById('p9-btn').addEventListener('click', function(){
+  if(p9placed.a===p9correct.a&&p9placed.b===p9correct.b&&p9placed.c===p9correct.c){
+    document.getElementById('p9-btn').disabled=true;
+    fb('p9-fb','ok','🔓 DE KLUIS IS OPEN! R + 7 + 570 — de drie juiste fragmenten! +500 PUNTEN! 🏆');
+    pts(500); setTimeout(function(){ goTo('s-reveal'); },2000);
+  } else {
+    fb('p9-fb','bad','✗ Verkeerde fragmenten. Reset en probeer opnieuw. Welke drie heb je echt verzameld?');
+    var kn=document.getElementById('kn9'+(p9placed.a?'b':'a')); if(kn) kn.classList.add('gone');
+  }
+});
+document.getElementById('p9-hint').addEventListener('click', function(){ fb('p9-fb','tip','💡 Je verzamelde fragmenten: R (uit de AR-scan), 7 (uit de luisteropdracht), en 570 (uit de rekenrij).'); });
+
+// ── REVEAL / FINALE ──
+document.getElementById('btn-finale').addEventListener('click', function(){ goTo('s-finale'); });
+document.getElementById('btn-register').addEventListener('click', function(){
+  alert('🎓 Gefeliciteerd!\n\nJullie klas wordt ingeschreven voor de open dag en de kluis-finale.\n\n📞 (010) 286 60 00\n📧 inforevius@driestarwartburg.nl\n📍 President Rooseveltweg 11 · Rotterdam\n\n🏆 Score: '+score+' punten!');
+});
+
+})();
+</script>
+</body>
+</html>
